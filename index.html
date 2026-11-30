@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b18">
+<title>NEXORA MUSIC</title>
+<style>
+:root{
+ --bg:#090b18;--panel:rgba(255,255,255,.065);
+ --line:rgba(255,255,255,.12);--purple:#995cff;
+ --cyan:#22d9e8;--text:#f7f5ff;--muted:#9a9bb5;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;color:var(--text);font-family:Arial,sans-serif;
+ background:radial-gradient(circle at 10% 5%,#29154c,transparent 35%),
+ radial-gradient(circle at 90% 80%,#063b46,transparent 30%),var(--bg);
+ min-height:100vh;padding-bottom:125px;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{max-width:1200px;margin:auto;padding:22px}
+.glass{
+ background:var(--panel);border:1px solid var(--line);
+ backdrop-filter:blur(18px);border-radius:18px;
+}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}
+.logo{font-weight:900;font-size:24px;letter-spacing:2px}
+.logo span{color:var(--cyan)}
+.btn{
+ color:white;background:rgba(255,255,255,.08);
+ border:1px solid var(--line);border-radius:11px;
+ padding:11px 14px;
+}
+.btn:hover{border-color:var(--cyan)}
+.primary{background:linear-gradient(120deg,var(--purple),#5844d8);border:0}
+.hero{padding:27px;margin-bottom:20px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(28px,5vw,44px);margin:0 0 8px}
+.hero p{color:var(--muted);margin:0;line-height:1.5}
+.hero:after{content:"♫";position:absolute;right:30px;top:-10px;font-size:120px;color:#995cff20}
+.search{padding:18px;margin-bottom:25px}
+h2{font-size:20px;margin:0}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 14px}
+.searchrow{display:flex;gap:10px;margin-top:15px}
+input{
+ width:100%;min-width:0;padding:13px 14px;
+ background:#080b18aa;border:1px solid var(--line);
+ border-radius:11px;color:white;outline:none;
+}
+input:focus{border-color:var(--cyan)}
+.muted{color:var(--muted);font-size:13px}
+#status{margin-top:12px;min-height:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:13px}
+.album{padding:13px;cursor:pointer}
+.album:hover{border-color:var(--purple);transform:translateY(-2px)}
+.art{
+ height:115px;border-radius:12px;margin-bottom:12px;
+ display:grid;place-items:center;font-size:43px;
+ background:linear-gradient(135deg,#6834c9,#13aabb);
+}
+.album h3{font-size:16px;margin:0 0 7px;overflow-wrap:anywhere}
+.album-actions{display:flex;gap:6px;margin-top:12px}
+.album-actions button{flex:1;font-size:12px;padding:8px 4px}
+.results{display:grid;gap:10px}
+.track{display:flex;align-items:center;gap:11px;padding:11px;min-width:0}
+.trackart{
+ width:54px;height:54px;flex-shrink:0;border-radius:10px;
+ object-fit:cover;background:linear-gradient(135deg,#6834c9,#13aabb);
+}
+.trackinfo{flex:1;min-width:0}
+.trackinfo strong,.trackinfo small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trackinfo small{color:var(--muted);margin-top:5px}
+.actions{display:flex;gap:6px}
+.icon{
+ width:36px;height:36px;border-radius:10px;
+ border:1px solid var(--line);background:#ffffff0c;color:white;
+}
+.icon:hover{border-color:var(--cyan)}
+.empty{padding:25px;text-align:center;color:var(--muted)}
+#albumView{margin-top:28px}
+.hidden{display:none!important}
+.player{
+ position:fixed;bottom:0;left:0;right:0;z-index:20;
+ padding:12px 18px;background:#0b0c1af2;
+ border-top:1px solid var(--line);backdrop-filter:blur(22px);
+}
+.playerinner{max-width:1200px;margin:auto;display:flex;align-items:center;gap:15px}
+.now{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.nowart{width:45px;height:45px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--purple),var(--cyan))}
+.nowinfo{min-width:0}
+.nowinfo strong,.nowinfo small{display:block;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nowinfo small{color:var(--muted);margin-top:5px}
+.controls{display:flex;align-items:center;gap:8px}
+.play{
+ width:43px;height:43px;border:0;border-radius:50%;
+ color:white;background:linear-gradient(135deg,var(--purple),var(--cyan));
+}
+.progress{flex:2;min-width:100px}
+.progressrow{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+input[type=range]{padding:0;accent-color:var(--cyan);height:4px}
+#seek{flex:1}
+.volume{width:75px}
+.modalbg{
+ display:none;position:fixed;inset:0;z-index:40;
+ background:#000b;align-items:center;justify-content:center;padding:18px;
+}
+.modalbg.show{display:flex}
+.modal{width:100%;max-width:400px;padding:22px}
+.modal h2{margin-bottom:16px}
+.modal input{margin-bottom:12px}
+.modalbuttons{display:flex;justify-content:flex-end;gap:8px}
+@media(max-width:650px){
+ .app{padding:14px}
+ .logo{font-size:19px}
+ header .btn{font-size:12px;padding:9px}
+ .hero{padding:22px}
+ .hero:after{right:5px;font-size:85px}
+ .searchrow{flex-direction:column}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .art{height:100px}
+ .player{padding:9px}
+ .playerinner{gap:8px;flex-wrap:wrap}
+ .now{flex:1}
+ .nowinfo strong,.nowinfo small{max-width:145px}
+ .progress{order:3;flex-basis:100%}
+ .volume{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+ <div class="logo">NEXORA <span>MUSIC</span></div>
+ <div style="display:flex;gap:8px">
+  <button class="btn" onclick="exportBackup()">Export</button>
+  <button class="btn" onclick="document.getElementById('importFile').click()">Import</button>
+  <input type="file" id="importFile" accept=".json" hidden onchange="importBackup(event)">
+ </div>
+</header>
+
+<section class="hero glass">
+ <h1>Your Music Universe.</h1>
+ <p>Discover full-length available tracks and create your own music collection.</p>
+</section>
+
+<section class="search glass">
+ <h2>Discover Music</h2>
+ <div class="searchrow">
+  <input id="query" placeholder="Search songs or artists..." onkeydown="if(event.key==='Enter')searchMusic()">
+  <button class="btn primary" onclick="searchMusic()">Search</button>
+ </div>
+ <div id="status" class="muted">Search the Audius music catalogue.</div>
+ <div id="searchResults" class="results" style="margin-top:13px"></div>
+ <p class="muted">Full-length playback is available for tracks that permit streaming through the Audius API.</p>
+</section>
+
+<div class="section-head">
+ <h2>My Albums</h2>
+ <button class="btn primary" onclick="createAlbum()">＋ Create Album</button>
+</div>
+<div id="albums" class="grid"></div>
+
+<section id="albumView" class="hidden">
+ <div class="section-head">
+  <div>
+   <button class="btn" onclick="closeAlbum()">← Back</button>
+   <h2 id="albumName" style="margin-top:12px"></h2>
+   <div class="muted" id="albumCount"></div>
+  </div>
+  <button class="btn primary" onclick="playAlbum()">▶ Play Album</button>
+ </div>
+ <div id="albumTracks" class="results"></div>
+</section>
+
+<div class="section-head"><h2>My Music</h2></div>
+<div id="library" class="results"></div>
+</div>
+
+<div class="player">
+ <div class="playerinner">
+  <div class="now">
+   <div class="nowart">♫</div>
+   <div class="nowinfo">
+    <strong id="playingTitle">NEXORA MUSIC</strong>
+    <small id="playingArtist">Choose a song</small>
+   </div>
+  </div>
+  <div class="controls">
+   <button class="icon" onclick="previousTrack()">◀</button>
+   <button class="play" id="playBtn" onclick="togglePlay()">▶</button>
+   <button class="icon" onclick="nextTrack()">▶|</button>
+  </div>
+  <div class="progress">
+   <div class="progressrow">
+    <span id="elapsed">0:00</span>
+    <input id="seek" type="range" min="0" max="100" value="0" oninput="seekTrack()">
+    <span id="total">0:00</span>
+   </div>
+  </div>
+  <input class="volume" type="range" min="0" max="1" step=".01" value=".8" oninput="audio.volume=this.value">
+ </div>
+</div>
+
+<audio id="audio" preload="none"></audio>
+
+<div class="modalbg" id="modal">
+ <div class="modal glass">
+  <h2 id="modalHeading">Create Album</h2>
+  <input id="albumInput" placeholder="Album name">
+  <div class="modalbuttons">
+   <button class="btn" onclick="closeModal()">Cancel</button>
+   <button class="btn primary" onclick="saveAlbum()">Save</button>
+  </div>
+ </div>
+</div>
+
+<script>
+const API="https://api.audius.co";
+const APP_NAME="NEXORA_MUSIC";
+const STORAGE="NEXORA_MUSIC_DATA_V2";
+
+let db={albums:[],songs:[]};
+let currentAlbum=null;
+let queue=[];
+let queueIndex=-1;
+let modalMode="create";
+let editingId=null;
+let audio=document.getElementById("audio");
+
+function id(){
+ return Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+}
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+function save(){
+ localStorage.setItem(STORAGE,JSON.stringify(db));
+}
+function load(){
+ try{
+  let x=JSON.parse(localStorage.getItem(STORAGE));
+  if(x&&Array.isArray(x.albums)&&Array.isArray(x.songs))db=x;
+ }catch(e){}
+ render();
+}
+function albumById(id){return db.albums.find(a=>a.id===id)}
+function songById(id){return db.songs.find(s=>s.id===id)}
+
+function createAlbum(){
+ modalMode="create";editingId=null;
+ document.getElementById("modalHeading").textContent="Create Album";
+ document.getElementById("albumInput").value="";
+ document.getElementById("modal").classList.add("show");
+}
+function renameAlbum(id){
+ let a=albumById(id);if(!a)return;
+ modalMode="rename";editingId=id;
+ document.getElementById("modalHeading").textContent="Rename Album";
+ document.getElementById("albumInput").value=a.name;
+ document.getElementById("modal").classList.add("show");
+}
+function closeModal(){document.getElementById("modal").classList.remove("show")}
+function saveAlbum(){
+ let name=document.getElementById("albumInput").value.trim();
+ if(!name)return alert("Enter an album name.");
+ if(modalMode==="create"){
+  db.albums.unshift({id:id(),name,tracks:[]});
+ }else{
+  let a=albumById(editingId);if(a)a.name=name;
+ }
+ save();closeModal();render();
+}
+function deleteAlbum(id){
+ let a=albumById(id);if(!a)return;
+ if(!confirm("Delete album "+a.name+"?"))return;
+ db.albums=db.albums.filter(x=>x.id!==id);
+ if(currentAlbum===id)closeAlbum();
+ save();render();
+}
+function openAlbum(id){
+ currentAlbum=id;
+ document.getElementById("albumView").classList.remove("hidden");
+ renderAlbum();
+ document.getElementById("albumView").scrollIntoView({behavior:"smooth"});
+}
+function closeAlbum(){
+ currentAlbum=null;
+ document.getElementById("albumView").classList.add("hidden");
+}
+function render(){
+ let box=document.getElementById("albums");
+ if(!db.albums.length){
+  box.innerHTML='<div class="glass empty">No albums yet. Create your first album.</div>';
+ }else{
+  box.innerHTML=db.albums.map(a=>`
+   <div class="album glass" onclick="openAlbum('${a.id}')">
+    <div class="art">♫</div>
+    <h3>${safe(a.name)}</h3>
+    <div class="muted">${a.tracks.length} songs</div>
+    <div class="album-actions" onclick="event.stopPropagation()">
+     <button class="btn" onclick="renameAlbum('${a.id}')">Rename</button>
+     <button class="btn" onclick="deleteAlbum('${a.id}')">Delete</button>
+    </div>
+   </div>`).join("");
+ }
+ renderLibrary();
+ if(currentAlbum)renderAlbum();
+}
+function trackHTML(s,buttons){
+ return `<div class="track glass">
+  <img class="trackart" src="${safe(s.art||"")}" onerror="this.style.display='none'">
+  <div class="trackinfo">
+   <strong>${safe(s.title)}</strong>
+   <small>${safe(s.artist)}</small>
+  </div>
+  <div class="actions">${buttons}</div>
+ </div>`;
+}
+function renderLibrary(){
+ let box=document.getElementById("library");
+ if(!db.songs.length){
+  box.innerHTML='<div class="glass empty">Your saved songs will appear here.</div>';return;
+ }
+ box.innerHTML=db.songs.map(s=>trackHTML(s,
+  `<button class="icon" onclick="playSong('${s.id}')">▶</button>
+   <button class="icon" onclick="chooseAlbum('${s.id}')">＋</button>
+   <button class="icon" onclick="removeSong('${s.id}')">✕</button>`
+ )).join("");
+}
+function renderAlbum(){
+ let a=albumById(currentAlbum);if(!a){closeAlbum();return}
+ document.getElementById("albumName").textContent=a.name;
+ document.getElementById("albumCount").textContent=a.tracks.length+" songs";
+ let box=document.getElementById("albumTracks");
+ let songs=a.tracks.map(songById).filter(Boolean);
+ if(!songs.length){
+  box.innerHTML='<div class="glass empty">No songs in this album yet. Search and add songs.</div>';return;
+ }
+ box.innerHTML=songs.map(s=>trackHTML(s,
+  `<button class="icon" onclick="playFromAlbum('${s.id}')">▶</button>
+   <button class="icon" onclick="removeFromAlbum('${s.id}')">✕</button>`
+ )).join("");
+}
+function saveSong(track){
+ let existing=db.songs.find(s=>s.sourceId===String(track.id));
+ if(existing)return existing;
+ let s={
+  id:id(),sourceId:String(track.id),
+  title:track.title||"Unknown Track",
+  artist:track.user?.name||track.artist||"Unknown Artist",
+  art:track.artwork?.["480x480"]||track.artwork?.["150x150"]||"",
+  added:Date.now()
+ };
+ db.songs.unshift(s);save();return s;
+}
+async function searchMusic(){
+ let q=document.getElementById("query").value.trim();
+ if(!q)return;
+ let status=document.getElementById("status");
+ let box=document.getElementById("searchResults");
+ status.textContent="Searching Audius...";
+ box.innerHTML="";
+ try{
+  let url=API+"/v1/tracks/search?query="+encodeURIComponent(q)+
+    "&limit=25&app_name="+APP_NAME;
+  let res=await fetch(url);
+  if(!res.ok)throw new Error("API error "+res.status);
+  let json=await res.json();
+  let tracks=json.data||[];
+  tracks=tracks.filter(t=>t.is_streamable===true);
+  if(!tracks.length){
+   status.textContent="No streamable full tracks found. Try another search.";
+   return;
+  }
+  status.textContent=tracks.length+" streamable tracks found.";
+  box.innerHTML=tracks.map(t=>`
+   <div class="track glass">
+    <img class="trackart" src="${safe(t.artwork?.['150x150']||'')}" onerror="this.style.display='none'">
+    <div class="trackinfo">
+     <strong>${safe(t.title)}</strong>
+     <small>${safe(t.user?.name||"Unknown Artist")} · Full stream availability</small>
+    </div>
+    <div class="actions">
+     <button class="icon" title="Play" onclick="playAudius('${t.id}')">▶</button>
+     <button class="icon" title="Save to library" onclick="addAudius('${t.id}')">＋</button>
+    </div>
+   </div>`).join("");
+  window.lastSearch=tracks;
+ }catch(e){
+  status.textContent="Search failed. Check your internet connection and try again.";
+  console.error(e);
+ }
+}
+function findSearchTrack(trackId){
+ return (window.lastSearch||[]).find(t=>String(t.id)===String(trackId));
+}
+function addAudius(trackId){
+ let t=findSearchTrack(trackId);if(!t)return;
+ let s=saveSong(t);
+ chooseAlbum(s.id);
+ render();
+}
+function chooseAlbum(songId){
+ if(!db.albums.length){
+  if(confirm("You have no albums. Create one now?"))createAlbum();
+  return;
+ }
+ let options=db.albums.map((a,i)=>(i+1)+". "+a.name).join("\n");
+ let answer=prompt("Add song to which album?\n"+options+"\n\nEnter album number:");
+ if(answer===null)return;
+ let index=Number(answer)-1;
+ let a=db.albums[index];
+ if(!a)return alert("Invalid album number.");
+ if(!a.tracks.includes(songId))a.tracks.push(songId);
+ save();render();
+ alert("Song added to "+a.name);
+}
+function removeFromAlbum(songId){
+ let a=albumById(currentAlbum);if(!a)return;
+ a.tracks=a.tracks.filter(x=>x!==songId);
+ save();render();
+}
+function removeSong(songId){
+ if(!confirm("Remove this song from your library and albums?"))return;
+ db.songs=db.songs.filter(s=>s.id!==songId);
+ db.albums.forEach(a=>a.tracks=a.tracks.filter(x=>x!==songId));
+ save();render();
+}
+async function streamUrl(trackId){
+ return API+"/v1/tracks/"+encodeURIComponent(trackId)+
+  "/stream?app_name="+APP_NAME;
+}
+async function playAudius(trackId){
+ let t=findSearchTrack(trackId);
+ if(!t)return;
+ let s=saveSong(t);
+ let searchQueue=(window.lastSearch||[]).filter(x=>x.is_streamable);
+ queue=searchQueue.map(x=>saveSong(x).id);
+ queueIndex=queue.indexOf(s.id);
+ render();
+ await playSong(s.id);
+}
+async function playSong(songId){
+ let s=songById(songId);if(!s)return;
+ if(!s.sourceId)return alert("This song has no streaming source.");
+ currentSong=s;
+ document.getElementById("playingTitle").textContent=s.title;
+ document.getElementById("playingArtist").textContent=s.artist;
+ document.getElementById("playBtn").textContent="…";
+ try{
+  let url=await streamUrl(s.sourceId);
+  audio.src=url;
+  audio.load();
+  await audio.play();
+  document.getElementById("playBtn").textContent="Ⅱ";
+ }catch(e){
+  document.getElementById("playBtn").textContent="▶";
+  alert("Could not play this track. It may be unavailable or streaming may have been disabled.");
+  console.error(e);
+ }
+}
+function playFromAlbum(songId){
+ let a=albumById(currentAlbum);if(!a)return;
+ queue=a.tracks.filter(id=>songById(id));
+ queueIndex=queue.indexOf(songId);
+ playSong(songId);
+}
+function playAlbum(){
+ let a=albumById(currentAlbum);if(!a||!a.tracks.length)return;
+ queue=a.tracks.filter(id=>songById(id));
+ queueIndex=0;playSong(queue[0]);
+}
+function togglePlay(){
+ if(!audio.src)return;
+ if(audio.paused){
+  audio.play().then(()=>document.getElementById("playBtn").textContent="Ⅱ").catch(()=>{});
+ }else{
+  audio.pause();document.getElementById("playBtn").textContent="▶";
+ }
+}
+function nextTrack(){
+ if(!queue.length)return;
+ queueIndex=(queueIndex+1)%queue.length;
+ playSong(queue[queueIndex]);
+}
+function previousTrack(){
+ if(!queue.length)return;
+ queueIndex=(queueIndex-1+queue.length)%queue.length;
+ playSong(queue[queueIndex]);
+}
+function seekTrack(){
+ if(audio.duration){
+  audio.currentTime=(Number(document.getElementById("seek").value)/100)*audio.duration;
+ }
+}
+function timeText(n){
+ if(!Number.isFinite(n))return "0:00";
+ return Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0");
+}
+audio.addEventListener("timeupdate",()=>{
+ if(!audio.duration)return;
+ document.getElementById("seek").value=(audio.currentTime/audio.duration)*100;
+ document.getElementById("elapsed").textContent=timeText(audio.currentTime);
+ document.getElementById("total").textContent=timeText(audio.duration);
+});
+audio.addEventListener("play",()=>document.getElementById("playBtn").textContent="Ⅱ");
+audio.addEventListener("pause",()=>document.getElementById("playBtn").textContent="▶");
+audio.addEventListener("ended",nextTrack);
+audio.addEventListener("error",()=>{
+ document.getElementById("playBtn").textContent="▶";
+});
+function exportBackup(){
+ let blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ let a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="NEXORA_MUSIC_BACKUP.json";
+ a.click();URL.revokeObjectURL(a.href);
+}
+function importBackup(event){
+ let file=event.target.files[0];if(!file)return;
+ let reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   let x=JSON.parse(reader.result);
+   if(!Array.isArray(x.albums)||!Array.isArray(x.songs))throw Error();
+   db=x;save();render();alert("Backup imported successfully.");
+  }catch(e){alert("Invalid backup file.");}
+ };
+ reader.readAsText(file);
+ event.target.value="";
+}
+load();
+</script>
+</body>
+</html>
